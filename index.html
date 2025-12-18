@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Petualangan 7 Kebiasaan Anak Indonesia Hebat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: "Baloo 2", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top, #ffeaea 0, #ffecec 30%, #ffe2f4 60%, #ffe 100%);
+    }
+    body {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+    }
+
+    #app {
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Confetti overlay */
+    #confetti-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 50;
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 16px;
+      border-radius: 4px;
+      opacity: 0.9;
+      top: -10vh;
+      animation: confetti-fall 1.2s ease-out forwards;
+    }
+    @keyframes confetti-fall {
+      0% {
+        transform: translate3d(0, 0, 0) rotateZ(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(0, 110vh, 0) rotateZ(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* Global top bar: judul kecil + tombol musik */
+    #top-global-bar {
+      flex-shrink: 0;
+      height: 7vh;
+      padding: 0.8vh 2vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(90deg, #ffdde1, #fff3b0);
+      box-shadow: 0 0.4vh 12px rgba(0,0,0,0.15);
+      z-index: 10;
+    }
+    .top-global-title {
+      font-size: 2vh;
+      font-weight: 700;
+      color: #c1121f;
+      display: flex;
+      align-items: center;
+      gap: 0.8vw;
+    }
+
+    .music-toggle {
+      border-radius: 999px;
+      border: 2px solid #ffb703;
+      padding: 0.7vh 2vw;
+      font-size: 1.8vh;
+      font-weight: 700;
+      background: linear-gradient(135deg, #fff7d6, #ffe0a3);
+      color: #d97706;
+      cursor: pointer;
+      box-shadow: 0 0.3vh 0 rgba(0,0,0,0.15);
+    }
+    .music-toggle:active {
+      transform: translateY(0.2vh);
+      box-shadow: 0 0.1vh 0 rgba(0,0,0,0.15);
+    }
+
+    #game {
+      flex: 1;
+      width: 100%;
+      padding: 1.2vh 1.5vw 1.5vh;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 24px;
+      padding: 2vh 3vw;
+      background: linear-gradient(135deg, #ffffffee, #ffe6e6ee);
+      box-shadow: 0 0 40px rgba(0,0,0,0.1);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .screen.active { display: flex; }
+
+    .title-main {
+      font-size: 3.2vh;
+      text-align: center;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #d62828;
+      text-shadow: 0 0.25vh 0 #ffffff, 0 0.5vh 0 rgba(0,0,0,0.1);
+      margin-bottom: 1vh;
+    }
+    .subtitle-main {
+      font-size: 2vh;
+      text-align: center;
+      color: #444;
+      margin-bottom: 1.5vh;
+    }
+
+    .btn-big {
+      border: none;
+      border-radius: 999px;
+      padding: 1.5vh 4vw;
+      font-size: 2.1vh;
+      font-weight: 700;
+      background: linear-gradient(135deg, #ff4d4d, #ff9f1c);
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 0.4vh 0 #c02929, 0 0.7vh 18px rgba(0,0,0,0.2);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      min-width: 30vw;
+      text-align: center;
+    }
+    .btn-big:active {
+      transform: translateY(0.3vh) scale(0.98);
+      box-shadow: 0 0.1vh 0 #c02929;
+    }
+    .btn-secondary {
+      background: linear-gradient(135deg, #ffffff, #ffe4e4);
+      color: #c1121f;
+      border-radius: 999px;
+      border: 3px solid #ff4d4d;
+      padding: 1.1vh 3vw;
+      font-size: 1.8vh;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0.3vh 0 #f4b4b4;
+      min-width: 22vw;
+      text-align: center;
+    }
+    .btn-secondary:active {
+      transform: translateY(0.2vh);
+      box-shadow: 0 0.1vh 0 #f4b4b4;
+    }
+
+    .floating-badge {
+      padding: 0.6vh 2vw;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.8);
+      border: 2px solid #ff9f1c;
+      font-size: 1.7vh;
+      font-weight: 700;
+      color: #e63946;
+      margin-bottom: 1vh;
+    }
+    .kids-banner {
+      font-size: 1.9vh;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 1vh;
+      color: #1d3557;
+    }
+
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-auto-rows: 14vh;
+      gap: 1.2vh;
+      width: 100%;
+      max-width: 1100px;
+      margin: 0.5vh 0;
+    }
+    .habit-card {
+      position: relative;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #ffffff, #ffecef);
+      border: 2px solid #ffb4b4;
+      box-shadow: 0 0.4vh 0 rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1vh;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.1s ease;
+    }
+    .habit-card:active { transform: scale(0.97); }
+    .habit-card.completed {
+      border-color: #2d6a4f;
+      box-shadow: 0 0.5vh 0 rgba(0,0,0,0.18);
+    }
+    .habit-card.completed::after {
+      content: "✔";
+      position: absolute;
+      top: 6px;
+      right: 10px;
+      font-size: 2vh;
+      background: #ffffff;
+      border-radius: 999px;
+      padding: 0.1vh 0.5vw;
+      color: #2d6a4f;
+      box-shadow: 0 0.2vh 0 rgba(0,0,0,0.15);
+    }
+    .habit-card.locked {
+      opacity: 0.45;
+    }
+    .habit-card.locked::after {
+      content: "🔒";
+      position: absolute;
+      top: 6px;
+      right: 10px;
+      font-size: 2vh;
+    }
+    .habit-card.current {
+      box-shadow: 0 0.6vh 0 rgba(0,0,0,0.2);
+      transform: scale(1.02);
+    }
+    .habit-icon { font-size: 3vh; margin-bottom: 0.4vh; }
+    .habit-title {
+      font-size: 1.7vh;
+      font-weight: 700;
+      color: #c1121f;
+      margin-bottom: 0.2vh;
+    }
+    .habit-desc { font-size: 1.4vh; color: #555; }
+
+    .top-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1vh;
+      gap: 1vw;
+    }
+    .habit-heading {
+      font-size: 2.4vh;
+      font-weight: 800;
+      color: #d62828;
+      text-shadow: 0 0.2vh 0 #ffecec;
+    }
+    .habit-subheading { font-size: 1.7vh; color: #444; }
+
+    .content-area {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2vw;
+      margin: 0.5vh 0;
+    }
+    .content-left, .content-right { flex: 1; min-width: 0; }
+
+    .instruction-box {
+      border-radius: 18px;
+      background: #fffaf0;
+      border: 2px dashed #ffa94d;
+      padding: 1.4vh 2vw;
+      font-size: 1.7vh;
+      color: #4a4a4a;
+    }
+    .instruction-title {
+      font-weight: 800;
+      margin-bottom: 0.4vh;
+      color: #e76f51;
+      font-size: 1.9vh;
+    }
+
+    .message-bar {
+      width: 100%;
+      border-radius: 999px;
+      padding: 1vh 2vw;
+      font-size: 1.7vh;
+      text-align: center;
+      background: rgba(255,255,255,0.9);
+      border: 2px solid #ffb4b4;
+      color: #1d3557;
+      font-weight: 700;
+      margin-top: 0.5vh;
+      min-height: 3.2vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .message-bar.error {
+      background: #ffe5e9;
+      border-color: #e63946;
+      color: #9d0208;
+    }
+
+    .nav-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.5vh;
+      gap: 1vw;
+    }
+    .small-badge { font-size: 1.5vh; color: #555; }
+
+    /* Habit 1: Bangun Pagi – rapikan kamar */
+    .yard {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-rows: 10vh;
+      gap: 1vh;
+      padding: 1vh;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #e0ffe3, #f7fff0);
+      border: 3px solid #84a59d;
+    }
+    .trash-item {
+      border-radius: 16px;
+      background: #ffccd2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.8vh;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 0.4vh 0 rgba(0,0,0,0.1);
+      transition: transform 0.1s ease, background 0.2s ease;
+    }
+    .trash-item.clean {
+      background: #b7f0b7;
+      color: #1b4332;
+      transform: scale(0.9);
+    }
+
+    /* Habit 2: Beribadah – drag & drop */
+    .drag-area {
+      display: flex;
+      flex-direction: column;
+      gap: 1vh;
+      align-items: center;
+      justify-content: center;
+    }
+    .drag-items, .drop-zones {
+      display: flex;
+      gap: 1vw;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .drag-item {
+      padding: 1vh 2vw;
+      border-radius: 16px;
+      background: #ffe8cc;
+      border: 2px solid #ff9f1c;
+      font-size: 1.7vh;
+      font-weight: 700;
+      cursor: grab;
+      touch-action: none;
+    }
+    .drop-zone {
+      flex: 1;
+      min-width: 22vw;
+      max-width: 26vw;
+      min-height: 9.5vh;
+      border-radius: 18px;
+      border: 3px dashed #8ecae6;
+      background: #e0fbff;
+      padding: 0.8vh 1vw;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 1.6vh;
+    }
+    .drop-title {
+      font-weight: 800;
+      margin-bottom: 0.3vh;
+      color: #1d3557;
+    }
+    .drop-target-label { font-size: 1.5vh; color: #555; }
+
+    /* Habit 3: Gemar Belajar – quiz */
+    .choice-grid {
+      display: flex;
+      gap: 2.5vw;
+      width: 100%;
+      justify-content: center;
+    }
+    .choice-card {
+      flex: 1;
+      max-width: 30vw;
+      min-height: 18vh;
+      border-radius: 22px;
+      padding: 1.8vh 2vw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0.5vh 0 rgba(0,0,0,0.15);
+      font-size: 1.9vh;
+      text-align: center;
+    }
+    .choice-good {
+      background: linear-gradient(135deg, #d8f3dc, #b7e4c7);
+      border: 3px solid #2d6a4f;
+      color: #1b4332;
+    }
+    .choice-bad {
+      background: linear-gradient(135deg, #ffd6d6, #ffe5ec);
+      border: 3px solid #e63946;
+      color: #9d0208;
+    }
+
+    /* Habit 4: Bermasyarakat */
+    .community-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-rows: 13vh;
+      gap: 1vh;
+    }
+    .community-item {
+      border-radius: 18px;
+      background: #fff;
+      border: 2px solid #a5d8ff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1vh 1vw;
+      font-size: 1.6vh;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 0.3vh 0 rgba(0,0,0,0.08);
+      transition: background 0.1s ease, transform 0.1s ease;
+    }
+    .community-emoji { font-size: 3.3vh; margin-bottom: 0.4vh; }
+    .community-item.help.selected {
+      background: #c8f7c5;
+      border-color: #2d6a4f;
+    }
+    .community-item.nothelp.selected {
+      background: #ffd6d9;
+      border-color: #d00000;
+    }
+
+    /* Habit 5: Tidur Cepat */
+    .ear-mouth {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1vh;
+    }
+    .emoji-big { font-size: 7vh; }
+    .ear-label {
+      font-size: 1.9vh;
+      font-weight: 700;
+      color: #1d3557;
+      text-align: center;
+    }
+    .listen-buttons {
+      display: flex;
+      gap: 2vw;
+      margin-top: 1.2vh;
+    }
+
+    /* Habit 6: Berolahraga – puzzle */
+    .puzzle-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 13vh);
+      grid-template-rows: repeat(2, 13vh);
+      gap: 1vh;
+      justify-content: center;
+    }
+    .piece {
+      border-radius: 18px;
+      background: linear-gradient(135deg, #f4d58d, #fcbf49);
+      border: 3px solid #f77f00;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4vh;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 0.4vh 0 rgba(0,0,0,0.15);
+    }
+
+    /* Habit 7: Makan Sehat & Bergizi */
+    .food-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-rows: 12.5vh;
+      gap: 1vh;
+    }
+    .food-item {
+      border-radius: 18px;
+      background: #fff;
+      border: 2px solid #ffc8dd;
+      padding: 1vh 1vw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6vh;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 0.3vh 0 rgba(0,0,0,0.08);
+      transition: transform 0.1s ease, background 0.1s ease;
+    }
+    .food-emoji { font-size: 3.3vh; margin-bottom: 0.4vh; }
+    .food-item.good.selected {
+      background: #c8f7c5;
+      border-color: #40916c;
+    }
+    .food-item.bad.selected {
+      background: #ffd6d9;
+      border-color: #d00000;
+    }
+
+    /* Responsive tweaks */
+    @media (max-width: 900px), (max-height: 600px) {
+      .title-main { font-size: 2.7vh; }
+      .map-grid { grid-template-columns: repeat(3, 1fr); }
+      .choice-grid { flex-direction: column; }
+      .choice-card {
+        max-width: none;
+        width: 80%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- AUDIO BACKSOUND (ganti backsound.mp3 dengan file Anda sendiri) -->
+<audio id="bgm" loop preload="auto">
+  <source src="Senam Anak Indonesia Hebat.mp3" type="audio/mpeg">
+</audio>
+
+<div id="app">
+  <!-- Confetti overlay -->
+  <div id="confetti-container"></div>
+
+  <!-- Global bar atas -->
+  <div id="top-global-bar">
+    <div class="top-global-title">
+      🎮 7 Kebiasaan Anak Indonesia Hebat
+    </div>
+    <button id="btn-music" class="music-toggle">🎵 Musik: OFF</button>
+  </div>
+
+  <div id="game">
+    <!-- Layar Judul -->
+    <div id="screen-title" class="screen active">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+        <div class="floating-badge">✨ Game Kelas SD ✨</div>
+        <div class="title-main">Petualangan 7 Kebiasaan<br/>Anak Indonesia Hebat</div>
+        <div class="subtitle-main">
+          Bangun Pagi • Beribadah • Berolahraga • Makan Sehat & Bergizi • Gemar Belajar • Bermasyarakat • Tidur Cepat
+        </div>
+        <div style="font-size:5.5vh;margin:1.5vh 0;animation:bounce 1.2s infinite alternate;">
+          🇮🇩🧒👧🎈
+        </div>
+        <button class="btn-big" id="btn-start">Mulai Petualangan</button>
+      </div>
+      <div class="kids-banner">
+        Tips Guru: Ajak siswa maju bergantian ke depan IFP untuk menyentuh dan berdiskusi singkat.
+      </div>
+    </div>
+
+    <!-- Menu Utama -->
+    <div id="screen-menu" class="screen">
+      <div class="top-bar">
+        <div class="habit-heading">Peta 7 Kebiasaan Anak Indonesia Hebat 🇮🇩</div>
+        <div class="small-badge" id="progress-text">Progres: 0 dari 7 kebiasaan selesai.</div>
+      </div>
+      <div class="map-grid">
+        <div class="habit-card" data-target="habit1">
+          <div class="habit-icon">🌅</div>
+          <div class="habit-title">1. Bangun Pagi</div>
+          <div class="habit-desc">Mulai hari dengan disiplin</div>
+        </div>
+        <div class="habit-card" data-target="habit2">
+          <div class="habit-icon">🙏</div>
+          <div class="habit-title">2. Beribadah</div>
+          <div class="habit-desc">Dekat dengan Tuhan</div>
+        </div>
+        <div class="habit-card" data-target="habit6">
+          <div class="habit-icon">🤸‍♂️</div>
+          <div class="habit-title">3. Berolahraga</div>
+          <div class="habit-desc">Gerak badan tiap hari</div>
+        </div>
+        <div class="habit-card" data-target="habit7">
+          <div class="habit-icon">🍽️</div>
+          <div class="habit-title">4. Makan Sehat & Bergizi</div>
+          <div class="habit-desc">Pilih makanan baik</div>
+        </div>
+        <div class="habit-card" data-target="habit3">
+          <div class="habit-icon">📚</div>
+          <div class="habit-title">5. Gemar Belajar</div>
+          <div class="habit-desc">Rajin membaca & bertanya</div>
+        </div>
+        <div class="habit-card" data-target="habit4">
+          <div class="habit-icon">🤝</div>
+          <div class="habit-title">6. Bermasyarakat</div>
+          <div class="habit-desc">Suka membantu & gotong royong</div>
+        </div>
+        <div class="habit-card" data-target="habit5">
+          <div class="habit-icon">😴</div>
+          <div class="habit-title">7. Tidur Cepat</div>
+          <div class="habit-desc">Istirahat cukup</div>
+        </div>
+      </div>
+      <div class="nav-bar">
+        <button class="btn-secondary" id="btn-back-title">⬅ Kembali ke Judul</button>
+        <div class="small-badge">Selesaikan kebiasaan satu per satu dari kiri ke kanan.</div>
+      </div>
+      <div id="message-bar" class="message-bar">Pilih kebiasaan pertama yang ingin kamu latih hari ini.</div>
+    </div>
+
+    <!-- Habit 1: Bangun Pagi -->
+    <div id="habit1" class="screen">
+      <div class="top-bar">
+        <div>
+          <div class="habit-heading">Kebiasaan 1: Bangun Pagi</div>
+          <div class="habit-subheading">Anak hebat bangun pagi dan langsung merapikan kamar.</div>
+        </div>
+        <button class="btn-secondary nav-menu-btn">🏠 Menu Utama</button>
+      </div>
+      <div class="content-area">
+        <div class="content-left">
+          <div class="instruction-box">
+            <div class="instruction-title">Mini-game: Rapikan Kamar Pagi Hari</div>
+            Setiap kamu bangun pagi kamu harus merapihkan kamar kamu. Sentuh setiap ikon barang yang berantakan agar menjadi rapi. <br/>
+            Saat semua rapi, artinya kamu siap memulai harimu  dengan semangat!
+          </div>
+        </div>
+        <div class="content-right">
+          <div class="yard" id="yard">
+            <div class="trash-item">🧦</div>
+            <div class="trash-item">📚</div>
+            <div class="trash-item">🧸</div>
+            <div class="trash-item">🧻</div>
+            <div class="trash-item">👕</div>
+            <div class="trash-item">🧢</div>
+            <div class="trash-item">🎒</div>
+            <div class="trash-item">📄</div>
+          </div>
+        </div>
+      </div>
+      <div class="nav-bar">
+        <div id="msg-habit1" class="message-bar">Sentuh semua barang sampai kamar rapi!</div>
+      </div>
+    </div>
+
+    <!-- Habit 2: Beribadah -->
+    <div id="habit2" class="screen">
+      <div class="top-bar">
+        <div>
+          <div class="habit-heading">Kebiasaan 2: Beribadah</div>
+          <div class="habit-subheading">Anak hebat dekat dengan Tuhan dan tertib saat beribadah.</div>
+        </div>
+        <button class="btn-secondary nav-menu-btn">🏠 Menu Utama</button>
+      </div>
+      <div class="content-area">
+        <div class="content-left">
+          <div class="instruction-box">
+            <div class="instruction-title">Mini-game: Urutan Ibadah</div>
+            Seret (drag) langkah ibadah ke urutan yang benar:<br/>
+            <b>Berwudhu ➜ Beribadah ➜ Berdoa Sesudahnya</b>.<br/>
+            (Guru bisa menyesuaikan penjelasan sesuai agama siswa.)
+          </div>
+        </div>
+        <div class="content-right">
+          <div class="drag-area">
+            <div class="drag-items">
+              <div class="drag-item" draggable="true" data-job="langkah1">🚿 Berwudhu / Persiapan</div>
+              <div class="drag-item" draggable="true" data-job="langkah2">🕌 Shalat / Ibadah</div>
+              <div class="drag-item" draggable="true" data-job="langkah3">🤲 Doa Sesudahnya</div>
+            </div>
+            <div class="drop-zones">
+              <div class="drop-zone" data-job="langkah1">
+                <div class="drop-title">Langkah 1</div>
+                <div class="drop-target-label">Apa yang dilakukan dulu sebelum ibadah?</div>
+              </div>
+              <div class="drop-zone" data-job="langkah2">
+                <div class="drop-title">Langkah 2</div>
+                <div class="drop-target-label">Apa yang dilakukan saat ibadah?</div>
+              </div>
+              <div class="drop-zone" data-job="langkah3">
+                <div class="drop-title">Langkah 3</div>
+                <div class="drop-target-label">Apa yang dilakukan setelah ibadah?</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav-bar">
+        <div id="msg-habit2" class="message-bar">Cocokkan semua langkah ibadah dengan urutan yang tepat.</div>
+      </div>
+    </div>
+
+    <!-- Habit 3: Gemar Belajar -->
+    <div id="habit3" class="screen">
+      <div class="top-bar">
+        <div>
+          <div class="habit-heading">Kebiasaan 3: Gemar Belajar</div>
+          <div class="habit-subheading">Belajar dulu, baru bermain. Itu pilihan anak hebat.</div>
+        </div>
+        <button class="btn-secondary nav-menu-btn">🏠 Menu Utama</button>
+      </div>
+      <div class="content-area">
+        <div class="content-left">
+          <div class="instruction-box">
+            <div class="instruction-title">Kuis: Belajar atau Main Dulu?</div>
+            Kamu baru pulang sekolah. Ada PR dan juga game seru di tablet.<br/>
+            Sentuh pilihan yang menunjukkan kebiasaan gemar belajar.
+          </div>
+        </div>
+        <div class="content-right">
+          <div class="choice-grid">
+            <div class="choice-card choice-good" data-correct="true">
+              <div style="font-size:4vh;">📚📝</div>
+              <div style="margin-top:1vh;font-weight:800;">Mengerjakan PR dulu</div>
+              <div style="font-size:1.7vh;margin-top:0.5vh;">
+                Setelah PR selesai, baru boleh main game sebentar.
+              </div>
+            </div>
+            <div class="choice-card choice-bad">
+              <div style="font-size:4vh;">🎮😅</div>
+              <div style="margin-top:1vh;font-weight:800;">Main Game dulu</div>
+              <div style="font-size:1.7vh;margin-top:0.5vh;">PR nanti saja…</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav-bar">
+        <div id="msg-habit3" class="message-bar">Pilih jawaban yang menunjukkan kebiasaan gemar belajar.</div>
+      </div>
+    </div>
+
+    <!-- Habit 4: Bermasyarakat -->
+    <div id="habit4" class="screen">
+      <div class="top-bar">
+        <div>
+          <div class="habit-heading">Kebiasaan 4: Bermasyarakat</div>
+          <div class="habit-subheading">Anak hebat suka membantu dan ramah dengan tetangga.</div>
+        </div>
+        <button class="btn-secondary nav-menu-btn">🏠 Menu Utama</button>
+      </div>
+      <div class="content-area">
+        <div class="content-left">
+          <div class="instruction-box">
+            <div class="instruction-title">Mini-game: Pilih Sikap Bermasyarakat</div>
+            Sentuh kegiatan yang menunjukkan kebiasaan <b>bermasyarakat</b> (gotong royong, membantu, ramah).<br/>
+            Hindari pilihan yang mengabaikan teman atau hanya sibuk dengan gawai.
+          </div>
+        </div>
+        <div class="content-right">
+          <div class="community-grid" id="community-grid">
+            <div class="community-item help" data-type="help">
+              <div class="community-emoji">🧹</div>
+              Ikut kerja bakti membersihkan lingkungan
+            </div>
+            <div class="community-item help" data-type="help">
+              <div class="community-emoji">🤝</div>
+              Menolong teman yang jatuh
+            </div>
+            <div class="community-item nothelp" data-type="nothelp">
+              <div class="community-emoji">📱</div>
+              Main HP sendiri saat teman minta bantuan
+            </div>
+            <div class="community-item help" data-type="help">
+              <div class="community-emoji">😊</div>
+              Menyapa tetangga dengan ramah
+            </div>
+            <div class="community-item nothelp" data-type="nothelp">
+              <div class="community-emoji">🚪</div>
+              Menutup pintu dan tidak mau bermain bersama
+            </div>
+            <div class="community-item help" data-type="help">
+              <div class="community-emoji">🍪</div>
+              Berbagi kue kepada teman di sekitar
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav-bar">
+        <div id="msg-habit4" class="message-bar">
+          Pilih semua kegiatan yang menunjukkan kebiasaan bermasyarakat.
+        </div>
+      </div>
+    </div>
+
+    <!-- Habit 5: Tidur Cepat -->
+    <div id="habit5" class="screen">
+      <div class="top-bar">
+        <div>
+          <div class="habit-heading">Kebiasaan 5: Tidur Cepat</div>
+          <div class="habit-subheading">Istirahat cukup membuat tubuh segar dan siap bangun pagi.</div>
+        </div>
+        <button class="btn-secondary nav-menu-btn">🏠 Menu Utama</button>
+      </div>
+      <div class="content-area">
+        <div class="content-left">
+          <div class="instruction-box">
+            <div class="instruction-title">Pilihan: Ikuti Aturan Tidur</div>
+            Saat jam sudah malam, orang tua mengajak untuk istirahat.<br/>
+            Pilih: kamu mau <b>mengikuti saran dan tidur</b> atau <b>tetap main & menonton</b>?
+          </div>
+        </div>
+        <div class="content-right">
+          <div class="ear-mouth">
+            <div class="emoji-big">🌙😴</div>
+            <div class="ear-label">Dengarkan nasihat orang tua ketika waktunya tidur.</div>
+            <div class="listen-buttons">
+              <button class="btn-big" id="btn-listen-first">😴 Ikuti & Tidur Cepat</button>
+              <button class="btn-secondary" id="btn-talk-first">📺 Tetap Main / Menonton</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav-bar">
+        <div id="msg-habit5" class="message-bar">Mana kebiasaan yang menunjukkan anak siap istirahat?</div>
+      </div>
+    </div>
+
+    <!-- Habit 6: Berolahraga -->
+    <div id="habit6" class="screen">
+      <div class="top-bar">
+        <div>
+          <div class="habit-heading">Kebiasaan 6: Berolahraga</div>
+          <div class="habit-subheading">Olahraga teratur membuat tubuh kuat dan hati gembira.</div>
+        </div>
+        <button class="btn-secondary nav-menu-btn">🏠 Menu Utama</button>
+      </div>
+      <div class="content-area">
+        <div class="content-left">
+          <div class="instruction-box">
+            <div class="instruction-title">Puzzle Gerak Olahraga</div>
+            Empat keping puzzle ini melambangkan gerakan olahraga yang teratur (1–4).<br/>
+            Sentuh dua keping untuk menukarnya sampai urut dari 1–4.
+          </div>
+        </div>
+        <div class="content-right">
+          <div class="puzzle-grid" id="puzzle-grid">
+            <!-- Diisi lewat JavaScript -->
+          </div>
+        </div>
+      </div>
+      <div class="nav-bar">
+        <button class="btn-secondary" id="btn-reset-puzzle">🔄 Acak Ulang Puzzle</button>
+        <div id="msg-habit6" class="message-bar">
+          Susun keping 1–4 seperti gerakan olahraga yang teratur.
+        </div>
+      </div>
+    </div>
+
+    <!-- Habit 7: Makan Sehat & Bergizi -->
+    <div id="habit7" class="screen">
+      <div class="top-bar">
+        <div>
+          <div class="habit-heading">Kebiasaan 7: Makan Sehat & Bergizi</div>
+          <div class="habit-subheading">Pilih makanan sehat agar tubuh kuat dan tidak mudah sakit.</div>
+        </div>
+        <button class="btn-secondary nav-menu-btn">🏠 Menu Utama</button>
+      </div>
+      <div class="content-area">
+        <div class="content-left">
+          <div class="instruction-box">
+            <div class="instruction-title">Mini-game: Pilih Makanan Sehat</div>
+            Sentuh makanan yang menurutmu <b>sehat dan bergizi</b>.<br/>
+            Hindari makanan yang terlalu manis atau junk food.
+          </div>
+        </div>
+        <div class="content-right">
+          <div class="food-grid" id="food-grid">
+            <div class="food-item good" data-type="good">
+              <div class="food-emoji">🥦</div>
+              Sayur Brokoli
+            </div>
+            <div class="food-item good" data-type="good">
+              <div class="food-emoji">🍎</div>
+              Buah Apel
+            </div>
+            <div class="food-item bad" data-type="bad">
+              <div class="food-emoji">🍩</div>
+              Donat Manis
+            </div>
+            <div class="food-item good" data-type="good">
+              <div class="food-emoji">🍚</div>
+              Nasi + Lauk
+            </div>
+            <div class="food-item bad" data-type="bad">
+              <div class="food-emoji">🍟</div>
+              Kentang Goreng
+            </div>
+            <div class="food-item good" data-type="good">
+              <div class="food-emoji">💧</div>
+              Air Putih
+            </div>
+            <div class="food-item bad" data-type="bad">
+              <div class="food-emoji">🥤</div>
+              Minuman Bersoda
+            </div>
+            <div class="food-item good" data-type="good">
+              <div class="food-emoji">🍊</div>
+              Jeruk
+            </div>
+            <div class="food-item bad" data-type="bad">
+              <div class="food-emoji">🍕</div>
+              Pizza Berlemak
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav-bar">
+        <div id="msg-habit7" class="message-bar">
+          Pilih semua makanan sehat. Tubuh sehat, belajar dan ibadah jadi semangat!
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Confetti meriah
+  let audioCtx = null;
+  const confettiColors = ["#ff595e", "#ffca3a", "#8ac926", "#1982c4", "#6a4c93", "#ff9f1c"];
+  const confettiContainer = document.getElementById("confetti-container");
+
+  function triggerConfetti() {
+    if (!confettiContainer) return;
+    confettiContainer.innerHTML = "";
+    const totalPieces = 60;
+
+    for (let i = 0; i < totalPieces; i++) {
+      const piece = document.createElement("div");
+      piece.className = "confetti-piece";
+      piece.style.left = Math.random() * 100 + "%";
+      piece.style.backgroundColor = confettiColors[Math.floor(Math.random() * confettiColors.length)];
+      piece.style.animationDuration = (0.8 + Math.random() * 0.7) + "s";
+      piece.style.transform = "translate3d(0,0,0) rotateZ(" + (Math.random() * 360) + "deg)";
+      confettiContainer.appendChild(piece);
+
+      setTimeout(() => {
+        piece.remove();
+      }, 1600);
+    }
+  }
+
+  // Suara meriah untuk feedback benar (melodi 3 nada naik)
+  function playPositiveSound() {
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+
+      if (!audioCtx) {
+        audioCtx = new AudioContext();
+      }
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = "square";
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.5, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+
+      const notes = [880, 1108.7, 1318.5];
+      notes.forEach((freq, i) => {
+        osc.frequency.setValueAtTime(freq, now + i * 0.2);
+      });
+
+      osc.start(now);
+      osc.stop(now + 0.7);
+    } catch (e) {}
+  }
+
+  // Suara lembut untuk jawaban salah
+  function playErrorSound() {
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+
+      if (!audioCtx) {
+        audioCtx = new AudioContext();
+      }
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = "sine";
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.3, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.linearRampToValueAtTime(220, now + 0.25);
+
+      osc.start(now);
+      osc.stop(now + 0.25);
+    } catch (e) {}
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(sc => sc.classList.remove("active"));
+    const target = document.getElementById(id);
+    if (target) target.classList.add("active");
+  }
+
+  function setMessage(id, text) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+
+  function celebrate(messageId, text) {
+    setMessage(messageId, text + " 🎉");
+    playPositiveSound();
+    triggerConfetti();
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    // --- PROGRESS / LOCK SYSTEM ---
+    const habitOrder = ["habit1", "habit2", "habit6", "habit7", "habit3", "habit4", "habit5"];
+    let currentStage = 0; // tahap yang sedang dibuka (0 = habit1)
+    const completed = new Array(habitOrder.length).fill(false);
+
+    const progressText = document.getElementById("progress-text");
+
+    function updateMenuLocks() {
+      const cards = document.querySelectorAll(".habit-card");
+      cards.forEach(card => {
+        const target = card.getAttribute("data-target");
+        const idx = habitOrder.indexOf(target);
+        if (idx === -1) return;
+        card.classList.remove("locked", "completed", "current");
+        if (completed[idx]) {
+          card.classList.add("completed");
+        } else if (idx === currentStage) {
+          card.classList.add("current");
+        } else if (idx > currentStage) {
+          card.classList.add("locked");
+        }
+      });
+
+      const doneCount = completed.filter(x => x).length;
+      if (progressText) {
+        progressText.textContent = "Progres: " + doneCount + " dari 7 kebiasaan selesai.";
+      }
+    }
+
+    function completeHabit(habitId) {
+      const idx = habitOrder.indexOf(habitId);
+      if (idx === -1) return;
+      if (!completed[idx]) {
+        completed[idx] = true;
+      }
+      if (currentStage === idx && currentStage < habitOrder.length - 1) {
+        currentStage = idx + 1;
+      }
+      updateMenuLocks();
+
+      if (idx < habitOrder.length - 1) {
+        const nextId = habitOrder[idx + 1];
+        // pindah otomatis ke tahap berikutnya
+        setTimeout(() => {
+          showScreen(nextId);
+        }, 1200);
+      } else {
+        // semua selesai
+        setTimeout(() => {
+          showScreen("screen-menu");
+          setMessage("message-bar", "Hebat! Kamu sudah menyelesaikan semua 7 kebiasaan Anak Indonesia Hebat! 🎉");
+          const bar = document.getElementById("message-bar");
+          if (bar) bar.classList.remove("error");
+        }, 1500);
+      }
+    }
+
+    // --- COUNTER SALAH & RESET ---
+    const wrongCounters = {
+      habit2: 0,
+      habit3: 0,
+      habit4: 0,
+      habit5: 0,
+      habit7: 0
+    };
+
+    // variabel yang dipakai di reset
+    let correctDrops = 0;
+    let selectedHelp = 0;
+    let selectedGood = 0;
+
+    function resetHabit(habitKey) {
+      switch (habitKey) {
+        case "habit2":
+          correctDrops = 0;
+          document.querySelectorAll("#habit2 .drop-zone").forEach(zone => {
+            const label = zone.querySelector(".drop-target-label");
+            const job = zone.getAttribute("data-job");
+            zone.className = zone.className.replace(/filled-[^ ]+/g, "").trim();
+            if (label) {
+              if (job === "langkah1") label.textContent = "Apa yang dilakukan dulu sebelum ibadah?";
+              if (job === "langkah2") label.textContent = "Apa yang dilakukan saat ibadah?";
+              if (job === "langkah3") label.textContent = "Apa yang dilakukan setelah ibadah?";
+            }
+          });
+          break;
+        case "habit3":
+          setMessage("msg-habit3", "Pilih jawaban yang menunjukkan kebiasaan gemar belajar.");
+          break;
+        case "habit4":
+          selectedHelp = 0;
+          document.querySelectorAll("#community-grid .community-item").forEach(item => {
+            item.classList.remove("selected", "help", "nothelp");
+          });
+          break;
+        case "habit5":
+          setMessage("msg-habit5", "Mana kebiasaan yang menunjukkan anak siap istirahat?");
+          break;
+        case "habit7":
+          selectedGood = 0;
+          document.querySelectorAll("#food-grid .food-item").forEach(item => {
+            item.classList.remove("selected", "good", "bad");
+          });
+          break;
+      }
+    }
+
+    function notifyMistake(habitKey, messageId, text) {
+      const el = document.getElementById(messageId);
+      if (!el) return;
+      el.textContent = text;
+      el.classList.add("error");
+      playErrorSound();
+
+      if (habitKey && wrongCounters.hasOwnProperty(habitKey)) {
+        wrongCounters[habitKey]++;
+        if (wrongCounters[habitKey] >= 3) {
+          wrongCounters[habitKey] = 0;
+          resetHabit(habitKey);
+          el.textContent = "Silakan coba ulang kembali 😊";
+        }
+      }
+
+      setTimeout(() => {
+        el.classList.remove("error");
+      }, 600);
+    }
+
+    // --- BACKSOUND ---
+    const bgm = document.getElementById("bgm");
+    const btnMusic = document.getElementById("btn-music");
+    let musicOn = false;
+
+    async function toggleMusic() {
+      try {
+        if (!musicOn) {
+          await bgm.play();
+          musicOn = true;
+          btnMusic.textContent = "🎵 Musik: ON";
+        } else {
+          bgm.pause();
+          musicOn = false;
+          btnMusic.textContent = "🎵 Musik: OFF";
+        }
+      } catch (e) {
+        console.warn("Gagal memutar musik:", e);
+      }
+    }
+
+    btnMusic.addEventListener("click", toggleMusic);
+
+    // Navigasi utama
+    document.getElementById("btn-start").addEventListener("click", async () => {
+      showScreen("screen-menu");
+      setMessage("message-bar", "Pilih kebiasaan pertama yang ingin kamu latih hari ini.");
+      if (!musicOn) {
+        try {
+          await bgm.play();
+          musicOn = true;
+          btnMusic.textContent = "🎵 Musik: ON";
+        } catch (e) {}
+      }
+      updateMenuLocks();
+    });
+
+    document.getElementById("btn-back-title").addEventListener("click", () => {
+      showScreen("screen-title");
+    });
+
+    // Klik kartu kebiasaan dengan sistem lock
+    document.querySelectorAll(".habit-card").forEach(card => {
+      card.addEventListener("click", () => {
+        const target = card.getAttribute("data-target");
+        const idx = habitOrder.indexOf(target);
+        if (idx === -1) return;
+
+        if (idx > currentStage) {
+          const bar = document.getElementById("message-bar");
+          if (bar) {
+            bar.textContent = "Tahap ini masih terkunci. Selesaikan dulu kebiasaan sebelumnya, ya.";
+            bar.classList.add("error");
+            playErrorSound();
+            setTimeout(() => bar.classList.remove("error"), 600);
+          }
+          return;
+        }
+
+        showScreen(target);
+      });
+    });
+
+    document.querySelectorAll(".nav-menu-btn").forEach(btn => {
+      btn.addEventListener("click", () => showScreen("screen-menu"));
+    });
+
+    // Habit 1: Bangun Pagi – rapikan kamar
+    const trashItems = document.querySelectorAll("#yard .trash-item");
+    let remainingTrash = trashItems.length;
+    trashItems.forEach(item => {
+      item.addEventListener("click", () => {
+        if (item.classList.contains("clean")) return;
+        item.classList.add("clean");
+        item.textContent = "✨";
+        remainingTrash--;
+        setMessage("msg-habit1", "Kamu merapikan barang. Bagus! Sisa: " + remainingTrash);
+        if (remainingTrash <= 0) {
+          celebrate("msg-habit1", "Hebat! Pagi-pagi kamar sudah rapi, siap beraktivitas");
+          completeHabit("habit1");
+        }
+      });
+    });
+
+    // Habit 2: Beribadah – drag & drop urutan
+    correctDrops = 0;
+    const totalDropsNeeded = 3;
+
+    document.querySelectorAll("#habit2 .drag-item").forEach(di => {
+      di.addEventListener("dragstart", function(e) {
+        e.dataTransfer.setData("text/plain", di.getAttribute("data-job"));
+      });
+    });
+
+    document.querySelectorAll("#habit2 .drop-zone").forEach(zone => {
+      zone.addEventListener("dragover", function(e) {
+        e.preventDefault();
+      });
+      zone.addEventListener("drop", function(e) {
+        e.preventDefault();
+        const job = e.dataTransfer.getData("text/plain");
+        const targetJob = zone.getAttribute("data-job");
+        if (!job) return;
+        if (job === targetJob && !zone.classList.contains("filled-" + job)) {
+          correctDrops++;
+          zone.classList.add("filled-" + job);
+          zone.querySelector(".drop-target-label").textContent = "Cocok! 👍";
+          setMessage("msg-habit2", "Bagus! " + correctDrops + " dari " + totalDropsNeeded + " langkah sudah benar.");
+          if (correctDrops >= totalDropsNeeded) {
+            celebrate("msg-habit2", "Luar biasa! Ibadahmu sudah berurutan dan tertib");
+            completeHabit("habit2");
+          }
+        } else if (job !== targetJob) {
+          notifyMistake(
+            "habit2",
+            "msg-habit2",
+            "Belum tepat. Coba urutkan lagi: persiapan → ibadah → doa sesudahnya."
+          );
+        }
+      });
+    });
+
+    // Habit 3: Gemar Belajar – kuis
+    document.querySelectorAll("#habit3 .choice-card").forEach(card => {
+      card.addEventListener("click", () => {
+        const isCorrect = card.getAttribute("data-correct") === "true";
+        if (isCorrect) {
+          celebrate("msg-habit3", "Keren! Anak gemar belajar mendahulukan PR dan tugas sekolah");
+          completeHabit("habit3");
+        } else {
+          notifyMistake(
+            "habit3",
+            "msg-habit3",
+            "Jawaban belum tepat. Game seru, tapi sebaiknya PR dulu ya. Coba pilih yang satunya."
+          );
+        }
+      });
+    });
+
+    // Habit 4: Bermasyarakat – pilih kegiatan sosial
+    const communityItems = document.querySelectorAll("#community-grid .community-item");
+    const totalHelp = Array.from(communityItems).filter(i => i.dataset.type === "help").length;
+    selectedHelp = 0;
+
+    communityItems.forEach(item => {
+      item.addEventListener("click", () => {
+        if (item.classList.contains("selected")) return;
+        const type = item.dataset.type;
+        item.classList.add("selected");
+        if (type === "help") {
+          item.classList.add("help");
+          selectedHelp++;
+          setMessage("msg-habit4", "Bagus, itu sikap bermasyarakat! (" + selectedHelp + " dari " + totalHelp + ")");
+          if (selectedHelp >= totalHelp) {
+            celebrate("msg-habit4", "Luar biasa! Kamu memilih semua sikap bermasyarakat");
+            completeHabit("habit4");
+          }
+        } else {
+          item.classList.add("nothelp");
+          notifyMistake(
+            "habit4",
+            "msg-habit4",
+            "Belum tepat. Sikap ini kurang peduli. Pilih kegiatan yang membantu, ramah, dan gotong royong."
+          );
+        }
+      });
+    });
+
+    // Habit 5: Tidur Cepat
+    document.getElementById("btn-listen-first").addEventListener("click", () => {
+      celebrate("msg-habit5", "Luar biasa! Kamu mendengarkan orang tua dan tidur tepat waktu");
+      completeHabit("habit5");
+    });
+    document.getElementById("btn-talk-first").addEventListener("click", () => {
+      notifyMistake(
+        "habit5",
+        "msg-habit5",
+        "Belum tepat. Kalau terus main dan menonton, besok bisa mengantuk di sekolah. Coba pilih 'Ikuti & Tidur Cepat'."
+      );
+    });
+
+    // Habit 6: Berolahraga – puzzle
+    const puzzleGrid = document.getElementById("puzzle-grid");
+    let puzzleOrder = [1, 2, 3, 4];
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function renderPuzzle() {
+      puzzleGrid.innerHTML = "";
+      puzzleOrder.forEach((num, idx) => {
+        const div = document.createElement("div");
+        div.className = "piece";
+        div.textContent = num;
+        div.dataset.index = idx;
+        puzzleGrid.appendChild(div);
+      });
+      attachPuzzleEvents();
+    }
+
+    let firstSelectedIndex = null;
+    function attachPuzzleEvents() {
+      puzzleGrid.querySelectorAll(".piece").forEach(piece => {
+        piece.addEventListener("click", () => {
+          const idx = parseInt(piece.dataset.index, 10);
+          if (firstSelectedIndex === null) {
+            firstSelectedIndex = idx;
+            piece.style.outline = "4px solid #2d6a4f";
+          } else if (firstSelectedIndex === idx) {
+            piece.style.outline = "none";
+            firstSelectedIndex = null;
+          } else {
+            const firstPiece = puzzleGrid.querySelector(
+              '.piece[data-index="' + firstSelectedIndex + '"]'
+            );
+            if (firstPiece) firstPiece.style.outline = "none";
+            [puzzleOrder[firstSelectedIndex], puzzleOrder[idx]] = [
+              puzzleOrder[idx],
+              puzzleOrder[firstSelectedIndex]
+            ];
+            firstSelectedIndex = null;
+            renderPuzzle();
+            checkPuzzle();
+          }
+        });
+      });
+    }
+
+    function checkPuzzle() {
+      const correct = puzzleOrder.every((val, i) => val === i + 1);
+      if (correct) {
+        celebrate("msg-habit6", "Mantap! Gerakan olahraga tersusun rapi dan teratur");
+        completeHabit("habit6");
+      } else {
+        setMessage("msg-habit6", "Lanjutkan, tukar keping hingga urut 1–4 seperti langkah olahraga.");
+      }
+    }
+
+    puzzleOrder = shuffle(puzzleOrder);
+    renderPuzzle();
+
+    document.getElementById("btn-reset-puzzle").addEventListener("click", () => {
+      puzzleOrder = shuffle([1, 2, 3, 4]);
+      renderPuzzle();
+      setMessage("msg-habit6", "Puzzle diacak ulang. Ayo susun lagi seperti gerakan olahraga!");
+    });
+
+    // Habit 7: Makan Sehat & Bergizi
+    const foodItems = document.querySelectorAll("#food-grid .food-item");
+    const totalGood = Array.from(foodItems).filter(f => f.dataset.type === "good").length;
+    selectedGood = 0;
+
+    foodItems.forEach(item => {
+      item.addEventListener("click", () => {
+        const type = item.dataset.type;
+        if (item.classList.contains("selected")) return;
+        item.classList.add("selected");
+        if (type === "good") {
+          selectedGood++;
+          item.classList.add("good");
+          setMessage("msg-habit7", "Bagus, itu pilihan sehat! (" + selectedGood + " dari " + totalGood + ")");
+          if (selectedGood >= totalGood) {
+            celebrate("msg-habit7", "Luar biasa! Kamu bisa memilih makanan sehat dan bergizi");
+            completeHabit("habit7");
+          }
+        } else {
+          item.classList.add("bad");
+          notifyMistake(
+            "habit7",
+            "msg-habit7",
+            "Belum tepat. Makanan ini enak tapi kurang sehat jika sering dimakan. Coba pilih makanan yang lebih bergizi."
+          );
+        }
+      });
+    });
+
+    // inisialisasi lock saat pertama kali
+    updateMenuLocks();
+  });
+
+  // Animasi bouncing untuk ikon judul
+  const style = document.createElement("style");
+  style.textContent = `
+    @keyframes bounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-1vh); }
+    }
+  `;
+  document.head.appendChild(style);
+</script>
+</body>
+</html>
